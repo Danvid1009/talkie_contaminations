@@ -8,3 +8,4 @@ build/
 *.ckpt
 .env
 uv.lock
+.DS_Store

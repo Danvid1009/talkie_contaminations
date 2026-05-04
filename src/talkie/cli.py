@@ -61,6 +61,20 @@ def main(argv: list[str] | None = None) -> None:
     # -- list --------------------------------------------------------------
     sub.add_parser("list", help="List available models.")
 
+    # -- contam (CPU corpus / prompt hygiene; does not load torch models) ---
+    from talkie.contamination.pipeline import configure_audit_arguments
+
+    contam = sub.add_parser(
+        "contam",
+        help="Temporal contamination audit on JSONL (CPU only; no model download).",
+    )
+    contam_sub = contam.add_subparsers(dest="contam_action", required=True)
+    contam_audit = contam_sub.add_parser(
+        "audit",
+        help="Read JSONL, write audit JSONL (accept/reject + reason codes).",
+    )
+    configure_audit_arguments(contam_audit)
+
     args = parser.parse_args(argv)
 
     if args.command == "generate":
@@ -71,6 +85,13 @@ def main(argv: list[str] | None = None) -> None:
         _cmd_download(args)
     elif args.command == "list":
         _cmd_list()
+    elif args.command == "contam":
+        from talkie.contamination.pipeline import run_audit
+
+        if args.contam_action == "audit":
+            run_audit(args)
+        else:
+            contam.print_help()
     else:
         parser.print_help()
 

@@ -111,6 +111,26 @@ uv run talkie download all
 uv run talkie list
 ```
 
+## Temporal contamination audit (CPU)
+
+**Experimental:** small **stdlib-first** audit path for dated JSONL (see `docs/CONTAMINATION_EXPERIMENT.md`): metadata cutoff, editorial stripping, forward-reference heuristics, and optional overlap vs a post-cutoff reference corpus. It does **not** download or load model weights.
+
+```bash
+# Audit a corpus (writes JSONL with accept/reject + reason codes)
+uv run talkie contam audit \
+  --input tests/fixtures/sample_pre1931.jsonl \
+  --output /tmp/audit.jsonl \
+  --cutoff-year 1930 \
+  --future-corpus tests/fixtures/sample_post1931_future.jsonl \
+  --future-threshold 0.25
+```
+
+Use `clean_prompt_context` from `talkie.contamination` to run the **same** filters on user or RAG context before `Talkie.generate` / `chat` (see `docs/CONTAMINATION_EXPERIMENT.md`).
+
+**Tests:** `uv sync --extra dev` then `uv run pytest`.
+
+**Publishing a fork:** see `docs/GITHUB_FORK.md`.
+
 ## License
 
 Apache 2.0
